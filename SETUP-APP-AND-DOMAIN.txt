@@ -16,3 +16,9 @@ Website: https://alrazatravelhub.com        App / login: https://alrazatravelhub
 
 Roles: Administration and Admin see everything, create agents, suspend, reset passwords. Agent sees only own leads, bookings and posts.
 Passwords are stored only as hashes: nobody can read them. Use Reset to give an agent a new password.
+
+5) GOOGLE SHEET (important)
+   The website already holds all packages in its own file. The sheet is only for NEW or CHANGED departures.
+   Keep the sheet small (a few dozen rows). Do NOT paste the full 2000-row list into it.
+   If the sheet has more than 800 rows the site ignores it on purpose (set SHEET_MAX_ROWS in wrangler.jsonc to raise this).
+   Check anything at: https://alrazatravelhub.com/api/health  (shows how many packages the site sees, and whether the sheet is read).

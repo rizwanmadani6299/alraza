@@ -1,0 +1,34 @@
+AIRLINE LOGOS - voucher aur ticket par airline ka logo
+PNG file (transparent, kam az kam 200 pixel chaurai) is folder mein rakhein.
+File ka naam airline ke 2 harfi code ka hona chahiye (capital letters), misaal:
+
+Pakistan International Airlines (PK)  ->  PK.png
+Airblue (PA)  ->  PA.png
+Serene Air (ER)  ->  ER.png
+AirSial (PF)  ->  PF.png
+Fly Jinnah (9P)  ->  9P.png
+Saudia (SV)  ->  SV.png
+flynas (XY)  ->  XY.png
+flyadeal (F3)  ->  F3.png
+Emirates (EK)  ->  EK.png
+Qatar Airways (QR)  ->  QR.png
+Etihad Airways (EY)  ->  EY.png
+Turkish Airlines (TK)  ->  TK.png
+Gulf Air (GF)  ->  GF.png
+Air Arabia (G9)  ->  G9.png
+flydubai (FZ)  ->  FZ.png
+Oman Air (WY)  ->  WY.png
+SalamAir (OV)  ->  OV.png
+Kuwait Airways (KU)  ->  KU.png
+Jazeera Airways (J9)  ->  J9.png
+SriLankan Airlines (UL)  ->  UL.png
+Thai Airways (TG)  ->  TG.png
+Malaysia Airlines (MH)  ->  MH.png
+Ethiopian Airlines (ET)  ->  ET.png
+British Airways (BA)  ->  BA.png
+Virgin Atlantic (VS)  ->  VS.png
+EgyptAir (MS)  ->  MS.png
+Royal Jordanian (RJ)  ->  RJ.png
+
+Logo na ho to voucher bina logo ke chhapta hai, koi masla nahi aata.
+Logo sirf wohi lagayein jin ka istemal aap ko jaiz ho.

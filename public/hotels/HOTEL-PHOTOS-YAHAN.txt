@@ -27,3 +27,10 @@ Mella 2  ->  mella-2.jpg
 Zad Al Bait  ->  zad-al-bait.jpg
 Najma Khaleej  ->  najma-khaleej.jpg
 Jafria  ->  jafria.jpg
+
+
+HOTEL LOGO (hotel voucher ke liye) - alag naam se
+File ka naam: logo-<hotel ka naam>.png, chhote harf, space ki jagah '-'.
+Misaal:  Qila Ajyad  ->  hotels/logo-qila-ajyad.png
+         Rou Taiba   ->  hotels/logo-rou-taiba.png
+Logo na ho to voucher bina logo ke chhapta hai.

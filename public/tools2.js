@@ -8,7 +8,7 @@
   function rs(n) { return "Rs. " + Number(n).toLocaleString("en-US"); }
   function kk(n) { return Math.round(n / 1000) + "k"; }
   function dm(t) { var n = parseInt(t, 10); return isNaN(n) ? 0 : n; }
-  function tier(h) { var d = dm(h.makkah_distance); if (h.makkah_shuttle || d > 900 || !d) return ["STANDARD", "std"]; if (d <= 400) return ["👑 PREMIUM", "pre"]; return ["DELUXE", "del"]; }
+  function tier(h) { var d = dm(h.makkah_distance); if (h.makkah_shuttle || d > 900 || !d) return ["STANDARD", "std"]; if (d <= 400) return ["PREMIUM", "pre"]; return ["DELUXE", "del"]; }
   function wa(t) { return "https://wa.me/923006299894?text=" + encodeURIComponent(t); }
   function dl(i) { var a = i.split("-"); return +a[2] + " " + M[a[1] - 1] + " " + a[0]; }
   function opts(l) { return l.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join(""); }
@@ -30,7 +30,7 @@
       items.forEach(function (x) { by[x.p.departure_date] = x; });
       var first = items[0].p.departure_date.slice(0, 7), last = items[items.length - 1].p.departure_date.slice(0, 7), months = [], y = +first.slice(0, 4), m = +first.slice(5, 7);
       for (; ;) { var k = y + "-" + ("0" + m).slice(-2); months.push(k); if (k >= last || months.length >= 9) break; m++; if (m > 12) { m = 1; y++; } }
-      var h = '<div class="cal-s">⭐ <b>Cheapest dates:</b> ' + sorted.slice(0, 3).map(function (x) { return dl(x.p.departure_date) + " (" + rs(x.v) + ")"; }).join(" &nbsp;·&nbsp; ") + '</div><small class="mut">' + esc(r) + ", price per person. Tap a date.</small>";
+      var h = '<div class="cal-s"><b>Cheapest dates:</b> ' + sorted.slice(0, 3).map(function (x) { return dl(x.p.departure_date) + " (" + rs(x.v) + ")"; }).join(" &nbsp;·&nbsp; ") + '</div><small class="mut">' + esc(r) + ", price per person. Tap a date.</small>";
       months.forEach(function (k) {
         var yy = +k.slice(0, 4), mm = +k.slice(5, 7), days = new Date(yy, mm, 0).getDate(), lead = (new Date(yy, mm - 1, 1).getDay() + 6) % 7;
         h += '<div class="cal-m"><h4>' + MF[mm - 1] + " " + yy + '</h4><div class="cal-g">' + WD.map(function (w) { return '<span class="cal-w">' + w + "</span>"; }).join("");

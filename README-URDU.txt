@@ -66,3 +66,11 @@ V8 - SAFAI AUR NAYE FEATURES
 - Umrah guide aur tips ab band (accordion) mein hain, kholne ke liye tap karein.
 - Har card par: poore group ka total (Travellers + / - se badlein), Compare (3 tak, muqabla table) aur Share (WhatsApp / share sheet).
 - Reserve form mein special requests (wheelchair/buzurg, bachay, infant, ladies group) aur custom package ki tafseel.
+
+V9 - GOOGLE SHEET HATA DI AUR HOMEPAGE SAAF
+- Google Sheet ka link wrangler.jsonc se hata diya. Ab site Google se kuch nahi mangti, is liye tez chalti hai. Packages public/packages.json aur public/packages.csv se aate hain.
+- Homepage: dohra Quick Access hata diya, hero ki dohrayi hui line hata di, menu chhota kiya.
+- Toolkit ke emoji ki jagah ek jaisay line icons lagaye. Chalti animations aur chamak kam ki.
+- Agents ke liye: hotel voucher, flight ticket, hotel list (app.html mein).
+- AI Finder aur Cheapest dates ab homepage ke upar (hero ke neeche) nazar aate hain; baqi tools 'More free tools' ke peeche.
+- BUG THEEK: site doosri baar kholne par tiles aur packages gaib ho jate thay (nl3 element na milne par page ka baqi code ruk jata tha). AI assistant ab har sawal ka jawab de sakta hai.
