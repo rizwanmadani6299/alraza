@@ -15,12 +15,18 @@
   }
   function call(b) { return api("/api/db", b); }
   function kick() { clearTimeout(kt); kt = setTimeout(function () { pollers.forEach(function (p) { p.tick(); }); }, 150); }
+  /* fewer requests: bookings and leads every 10 s, rarely-changing lists every 45 s, slower when nobody is touching the screen. Own saves still refresh at once (kick). */
+  var lastAct = Date.now();
+  ["pointerdown", "keydown", "touchstart"].forEach(function (n) { window.addEventListener(n, function () { lastAct = Date.now(); }, { passive: true }); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { lastAct = Date.now(); pollers.forEach(function (p) { p.tick(); }); } });
+  var SLOW = /^(packages|hotels|news|log|expenses|exp|hvlist|settings|users)(\/|$)/;
+  function gapFor(body) { var g = SLOW.test(String(body.path || "")) ? 45000 : 10000; return Date.now() - lastAct > 180000 ? g * 3 : g; }
   function watch(body, cb, err) {
-    var v, stop = false, t, obj = {};
+    var v, stop = false, t, obj = {}, gap = function () { return gapFor(body); };
     function tick() {
       clearTimeout(t); if (stop) return;
-      if (document.hidden) { t = setTimeout(tick, 4000); return; }
-      call(v === undefined ? body : Object.assign({}, body, { v: v })).then(function (r) { if (!stop && !r.same) { v = r.v; cb(r); } }).catch(function (e) { if (err) err(e); }).then(function () { if (!stop) t = setTimeout(tick, 4000); });
+      if (document.hidden) { t = setTimeout(tick, 5000); return; }
+      call(v === undefined ? body : Object.assign({}, body, { v: v })).then(function (r) { if (!stop && !r.same) { v = r.v; cb(r); } }).catch(function (e) { if (err) err(e); }).then(function () { if (!stop) t = setTimeout(tick, gap()); });
     }
     obj.tick = tick; pollers.push(obj); tick();
     return function () { stop = true; clearTimeout(t); pollers = pollers.filter(function (x) { return x !== obj; }); };

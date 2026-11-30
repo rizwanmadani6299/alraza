@@ -19,3 +19,9 @@
 
 /packages.json
   Cache-Control: public, max-age=300
+
+/*.jpg
+  Cache-Control: public, max-age=2592000
+
+/*.webp
+  Cache-Control: public, max-age=2592000

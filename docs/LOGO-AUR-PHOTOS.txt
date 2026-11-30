@@ -1,0 +1,3 @@
+AIRLINE LOGO: public/airlines/<2 harfi code>.png  (misaal: PK.png, SV.png, PA.png, ER.png)
+HOTEL LOGO:   public/hotels/logo-<hotel-ka-naam>.png  (chhote harf, space ki jagah -, misaal: logo-qila-ajyad.png)
+Logo na ho to voucher bina logo ke chhapta hai. Sirf wohi logo lagayein jin ka istemal aap ko jaiz ho.

@@ -74,3 +74,28 @@ V9 - GOOGLE SHEET HATA DI AUR HOMEPAGE SAAF
 - Agents ke liye: hotel voucher, flight ticket, hotel list (app.html mein).
 - AI Finder aur Cheapest dates ab homepage ke upar (hero ke neeche) nazar aate hain; baqi tools 'More free tools' ke peeche.
 - BUG THEEK: site doosri baar kholne par tiles aur packages gaib ho jate thay (nl3 element na milne par page ka baqi code ruk jata tha). AI assistant ab har sawal ka jawab de sakta hai.
+
+V11
+- Quick documents (App > More): bina package ke invoice, hotel voucher aur flight ticket / departure voucher.
+- Dusre company ke partners website, AI aur site-info se hata diye.
+- Guzri hui dates ke packages: server (Pakistan ki date), page aur files teeno jagah se khud hat jate hain.
+- AI ko mukammal jawab dene ka hukm; app mein logo website jaisa.
+- Faltu files (purani sheet csv, deploy.bat, SETUP-SHEET) hata di.
+- V12: public/trust.json (license, reviews, photos, Google reviews link). Guide: docs/TRUST-JSON-KAISE-BHAREIN.txt
+
+V13
+- CEO (Rizwan Madani) ka hissa aur tasveer (public/ceo.jpg); share image public/og.jpg.
+- "Paying safely" notice (Contact/policy section).
+- 6 shehron ke pages: /umrah-packages-karachi, lahore, islamabad, multan, sialkot, peshawar (sitemap mein bhi).
+- trust.json mein WhatsApp channel ka khana.
+
+V14 (tezi)
+- Splash 2.6s se 1.2s. CEO ka hissa packages/reserve ke baad. Poster ki tasveer halki. Photos ka cache.
+- App: data ki jaanch har 4 second ki jagah 10 second (kam badalne wali lists 45 second), idle par aur kam. Apni save foran dikhti hai. Is se Cloudflare ki requests bohat kam.
+- Service worker: JS hamesha taaza; app ka shell 3 second se der ho to cache se khulta hai.
+- Google ke liye TravelAgency data mein logo, CEO ka naam.
+
+V15
+- Package: pehle Sharing chuna hua, 1 shakhs ki qeemat; "x N" sirf tab jab + dabayein. Reserve form mein bhi Sharing aur 1 adult.
+- Website se booking request: reference number (jaise ARK7X2M), database mein save, WhatsApp ka button alag. Customer ref + phone se status dekh sakta hai.
+- App > More > Website requests (sirf admin): status (New/Contacted/Advance due/Confirmed/Cancelled), advance ki raqam, customer ke liye paigham.

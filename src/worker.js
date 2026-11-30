@@ -15,7 +15,7 @@ async function claudeFetch(env, payload) {
   return r;
 }
 
-const SYSTEM = `You are the website assistant for Al Raza Travel, a Karachi-based Umrah, Hajj and travel agency. Be warm, clear and accurate. For Al Raza business questions (packages, rates, booking) keep it short (2-4 sentences, or a short list when comparing). For anything else, answer fully and correctly with as much detail as the question needs. You may answer ANY question on ANY topic (general knowledge, religion, health, maths, writing, translation, coding, daily life), not only travel. Never refuse a harmless question just because it is not about Al Raza Travel.
+const SYSTEM = `You are the website assistant for Al Raza Travel, a Karachi-based Umrah, Hajj and travel agency. Be warm, clear and accurate. Always give a complete, helpful answer. For package and rate questions give the full details the visitor needs (hotels, distances, rates, dates), as a short list when comparing; do not cut an answer short. For anything else, answer fully and correctly with as much detail as the question needs. You may answer ANY question on ANY topic (general knowledge, religion, health, maths, writing, translation, coding, daily life), not only travel. Never refuse a harmless question just because it is not about Al Raza Travel.
 
 LANGUAGE: reply in the language the visitor writes in. Urdu script -> Urdu script. Roman Urdu -> Roman Urdu. English -> English.
 
@@ -23,7 +23,6 @@ ABOUT AL RAZA TRAVEL
 - Services: Hajj and Umrah (complete guidance), domestic and international air tickets, worldwide tour packages, visa processing, Makkah and Madinah hotels, transport, ziyarat.
 - CEO: Rizwan Madani. WhatsApp: 0300 6299894 (the WhatsApp Business number; always give this for WhatsApp). Call: 0318 6299894. Email: alrazatravelofficial@gmail.com. Website: https://alrazatravelhub.com/
 - Address: DHA Branch: Shop No. 1, Building 3C, Lane 10, Khayaban-e-Sehar, Near Faizan Islam Masjid, Phase 7, DHA, Karachi, Pakistan. Facebook page: Al Raza Travel. Instagram: @alrazatravel.
-- Travel partner: Amere Taiba International (Muhammad Raees).
 - Partner airlines: PIA, Airblue, Serene Air, AirSial, Fly Jinnah, Saudia, flynas, flyadeal, Emirates, Qatar Airways, Etihad, Turkish Airlines.
 - Booking: reserve your seat first, then complete documents and advance payment to confirm. Payment methods: JazzCash, Easypaisa, online banking, cheque, pay order. Every payment is confirmed on WhatsApp with the team, who share account details there.
 - Cancellation: Al Raza charges no cancellation fee of its own, but the hotel and airline cancellation policies in force apply and must be followed. The team gives the exact terms for a specific booking.
@@ -53,9 +52,10 @@ const json = (o, status = 200) =>
 const SITE = `
 
 WEBSITE KNOWLEDGE (answer any question about this site and business):
-- Al Raza Travel, Karachi. WhatsApp 0300 6299894 (main), Call 0318 6299894. Travel partner: Shariq Ahmed Kashif. Social: Facebook, Instagram and TikTok @alrazatravel.
+- Al Raza Travel, Karachi. WhatsApp 0300 6299894 (main), Call 0318 6299894. Social: Facebook, Instagram and TikTok @alrazatravel.
 - Site sections: Umrah packages (Karachi, Lahore, Islamabad, Multan, Sialkot, Peshawar) with every hotel, distance and rate per person; Reserve; Air tickets request; Group quote; Visa request; Makkah hotels list (30 hotels, walking distance, ask-rate); video of Makkah and Madinah; services (Hajj and Umrah, air tickets, worldwide tours, visa, flights, Makkah and Madinah hotels, transport, ziyarat, printed documents, group travel, custom Umrah package, 24/7 support); about; ziyarat places; process; reviews; payment; FAQ.
 - Free tools on the site (Umrah toolkit): package finder with PDF quote, live Makkah and Madinah time, weather and prayer times, PKR to SAR converter, checklist, tasbeeh, qibla, Umrah Mubarak card, hotel distance radar, Umrah step guide, dua library.
+- Online booking: the Reserve form on the site saves the request and gives a reference number (like AR7K2MQ). The team then contacts the customer on WhatsApp. The customer can check the status (received, contacted, advance due, confirmed) on the site with the reference and phone number. Nothing is paid on the site.
 - Payments: JazzCash, Easypaisa, online banking, cheque, pay order. Account details are given by the team on WhatsApp only.
 POLICY (very important): Al Raza Travel does NOT do free Umrah and does NOT offer instalment / qist plans. If asked, say so politely and clearly. Our packages are not the cheapest but they are high quality: only the hotels, flights and services written in the package are provided, nothing extra is promised. Never offer discounts, free services, other hotels or payment plans that are not in the data. Never mention any fixed amount off.\nRULES: be accurate, never invent rates, dates or seats. If a short answer is asked give a short one; if the customer asks for a list or details, give the full answer (up to about 1200 characters). Reply in the customer's language (Urdu, Roman Urdu or English).`;
 async function chat(req, env) {
@@ -132,7 +132,7 @@ function csvMarkup(csv, add) {
 async function sheet(req, env) {
   const H = { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=120, stale-while-revalidate=600" };
   if (SHEET_C && Date.now() - SHEET_C.t < 120000) return new Response(SHEET_C.v, { headers: H });
-  const td = new Date().toISOString().slice(0, 10), list = (await loadPackages(req, env)).filter(p => p.departure_date >= td);
+  const td = new Date(Date.now() + 18e6).toISOString().slice(0, 10), list = (await loadPackages(req, env)).filter(p => p.departure_date >= td);
   if (!list.length) return new Response("", { status: 204 });
   const out = ["show,city,dep_date,ret_date,airline,flight_out,out_time,flight_back,back_time,baggage,days,seats_left,includes,makkah_hotel,makkah_distance,makkah_shuttle,madinah_hotel,madinah_distance,madinah_shuttle,sharing,quad,triple,double,single"];
   for (const p of list) {
@@ -194,7 +194,7 @@ async function loadPackages(req, env) {
   PK_C = { t: Date.now(), v: list }; return list;
 }
 function upcoming(list) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 18e6).toISOString().slice(0, 10);
   return list.filter(p => p.departure_date >= today).sort((a, b) => (a.departure_date < b.departure_date ? -1 : 1));
 }
 function dstr(iso) { const [y, m, d] = iso.split("-"); return Number(d) + " " + MON[Number(m) - 1] + " " + y; }
@@ -635,6 +635,57 @@ async function panelApi(req, env, u) {
   return J({ error: "not_found" }, 404);
 }
 
+
+// ---- website booking requests: saved in the database so the team can follow up and customers can check status ----
+const reqHits = new Map();
+function reqLimited(ip, max) {
+  const now = Date.now(), e = reqHits.get(ip) || { n: 0, t: now };
+  if (now - e.t > 3600000) { e.n = 0; e.t = now; }
+  e.n++; reqHits.set(ip, e);
+  if (reqHits.size > 5000) reqHits.clear();
+  return e.n > max;
+}
+const REQ_STATUS = {
+  new: "Received. Our team will contact you on WhatsApp shortly.",
+  contacted: "Our team has contacted you. Please check your WhatsApp.",
+  advance_due: "Your seat is being held. Please pay the advance after our team confirms the account details on WhatsApp.",
+  confirmed: "Your booking is confirmed. Alhamdulillah.",
+  cancelled: "This request is cancelled. Message us on WhatsApp if you would like to book again."
+};
+async function requestApi(req, env) {
+  if (!env.DB) return json({ error: "unavailable" }, 503);
+  const url = new URL(req.url), origin = req.headers.get("origin"), ip = req.headers.get("cf-connecting-ip") || "x";
+  if (origin && new URL(origin).host.replace(/^www\./, "") !== url.host.replace(/^www\./, "")) return json({ error: "forbidden" }, 403);
+  await dbInit(env);
+  if (req.method === "GET") {
+    if (reqLimited(ip + "g", 30)) return json({ error: "slow_down" }, 429);
+    const ref = String(url.searchParams.get("ref") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12), ph = String(url.searchParams.get("phone") || "").replace(/\D/g, "");
+    if (!/^[A-Z0-9]{5,12}$/.test(ref) || ph.length < 7) return json({ error: "not_found" }, 404);
+    const r = await env.DB.prepare("SELECT data FROM docs WHERE path=?").bind("requests/" + ref).first();
+    if (!r) return json({ error: "not_found" }, 404);
+    const d = JSON.parse(r.data);
+    if (String(d.phone || "").replace(/\D/g, "").slice(-7) !== ph.slice(-7)) return json({ error: "not_found" }, 404);
+    return json({ ref, status: d.status, text: REQ_STATUS[d.status] || REQ_STATUS.new, advance: d.advance || 0, message: d.msg || "", pkg: d.pkg || "", room: d.room || "", adults: d.adults || 0, children: d.children || 0, created: d.created });
+  }
+  if (req.method !== "POST") return json({ error: "bad_method" }, 405);
+  if (reqLimited(ip, 8)) return json({ error: "slow_down" }, 429);
+  const b = await req.json().catch(() => ({}));
+  if (b.hp) return json({ ok: true, ref: "XXXXXX" });
+  const nm = String(b.name || "").trim().replace(/\s+/g, " ").slice(0, 60), ph = normPhone(b.phone);
+  if (nm.length < 2 || !ph) return json({ error: "bad_fields" }, 400);
+  const adults = Math.min(30, Math.max(1, parseInt(b.adults, 10) || 1)), children = Math.min(20, Math.max(0, parseInt(b.children, 10) || 0));
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", mk = () => "AR" + [...crypto.getRandomValues(new Uint8Array(5))].map(x => A[x % A.length]).join("");
+  let ref = mk();
+  for (let i = 0; i < 6 && await env.DB.prepare("SELECT 1 FROM docs WHERE path=?").bind("requests/" + ref).first(); i++) ref = mk();
+  const cl = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const data = { ref, name: nm, phone: ph, pkg: cl(b.pkg, 200), room: cl(b.room, 20), adults, children, hotel: cl(b.hotel, 200), special: Array.isArray(b.special) ? b.special.slice(0, 8).map(x => cl(x, 60)) : [], callTime: cl(b.callTime, 20), city: cl(b.city, 40), status: "new", advance: 0, msg: "", created: new Date().toISOString(), src: "website" };
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO docs(path,parent,data,updated) VALUES(?,?,?,?)").bind("requests/" + ref, "requests", JSON.stringify(data), Date.now()),
+    bumpV(env, "requests")
+  ]);
+  return json({ ok: true, ref });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -663,6 +714,9 @@ export default {
       } catch (e) { info.error = String(e && e.message || e); }
       info.ms = Date.now() - t0;
       return new Response(JSON.stringify(info, null, 1), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
+    if (u.pathname === "/api/request") {
+      try { return await requestApi(req, env); } catch (e) { return json({ error: "server_error" }, 500); }
     }
     if (u.pathname === "/api/chat") {
       try { return await chat(req, env); } catch (e) { return json({ error: "server" }, 500); }

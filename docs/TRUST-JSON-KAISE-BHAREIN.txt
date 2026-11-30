@@ -1,0 +1,21 @@
+public/trust.json bharne se site par bharosay ki cheezein khud nazar aane lagti hain. Jo khana khali ho wo site par dikhta hi nahi.
+Is file ko GitHub par edit karein (kisi code ko haath lagane ki zaroorat nahi).
+
+"license"        : license/registration number, misaal "Ministry of Religious Affairs Umrah Operator Lic. No. 1234". Top ki patti mein aur Contact mein nazar aata hai.
+"hours"          : dafter ka waqt, misaal "Mon-Sat 10am-8pm"
+"google_reviews" : aap ke Google Business Profile ka review link (agar hai)
+"channel"        : aap ke WhatsApp Channel ka link (nayi rawangiyon ki khabar ke liye)
+"reviews"        : asli reviews, sirf wohi jin ki ijazat ho. Har ek: {"t":"review ka matan","n":"naam","c":"shehar / mahina"}
+"photos"         : tasveeron ke links, misaal ["/gallery/office.jpg","/gallery/group1.jpg"]  (tasveerein public/gallery/ folder mein rakhein)
+
+Misaal:
+{
+  "license": "Umrah Operator Lic. No. 1234",
+  "hours": "Mon-Sat 10am-8pm",
+  "google_reviews": "https://g.page/r/xxxx/review",
+  "reviews": [
+    {"t": "Hotel Haram ke qareeb tha aur team har waqt rabte mein rahi.", "n": "Ahmed Raza", "c": "Karachi, Oct 2026"}
+  ],
+  "photos": ["/gallery/office.jpg"]
+}
+Zaroori: farzi reviews ya farzi license number kabhi na likhein. Is se bharosa khatam hota hai aur qanooni masla bhi ho sakta hai.
