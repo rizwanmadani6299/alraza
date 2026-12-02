@@ -55,6 +55,7 @@ WEBSITE KNOWLEDGE (answer any question about this site and business):
 - Al Raza Travel, Karachi. WhatsApp 0300 6299894 (main), Call 0318 6299894. Social: Facebook, Instagram and TikTok @alrazatravel.
 - Site sections: Umrah packages (Karachi, Lahore, Islamabad, Multan, Sialkot, Peshawar) with every hotel, distance and rate per person; Reserve; Air tickets request; Group quote; Visa request; Makkah hotels list (30 hotels, walking distance, ask-rate); video of Makkah and Madinah; services (Hajj and Umrah, air tickets, worldwide tours, visa, flights, Makkah and Madinah hotels, transport, ziyarat, printed documents, group travel, custom Umrah package, 24/7 support); about; ziyarat places; process; reviews; payment; FAQ.
 - Free tools on the site (Umrah toolkit): package finder with PDF quote, live Makkah and Madinah time, weather and prayer times, PKR to SAR converter, checklist, tasbeeh, qibla, Umrah Mubarak card, hotel distance radar, Umrah step guide, dua library.
+- Track my booking: customers who already booked can tap the "Track booking" button on the site, enter their mobile number, CNIC or passport number, choose their own name from a list, and see travel dates, flight, hotels and payments. They get 2 attempts, then a 2 hour pause. If they are stuck, send them to WhatsApp 0300 6299894.
 - Online booking: the Reserve form on the site saves the request and gives a reference number (like AR7K2MQ). The team then contacts the customer on WhatsApp. The customer can check the status (received, contacted, advance due, confirmed) on the site with the reference and phone number. Nothing is paid on the site.
 - Payments: JazzCash, Easypaisa, online banking, cheque, pay order. Account details are given by the team on WhatsApp only.
 POLICY (very important): Al Raza Travel does NOT do free Umrah and does NOT offer instalment / qist plans. If asked, say so politely and clearly. Our packages are not the cheapest but they are high quality: only the hotels, flights and services written in the package are provided, nothing extra is promised. Never offer discounts, free services, other hotels or payment plans that are not in the data. Never mention any fixed amount off.\nRULES: be accurate, never invent rates, dates or seats. If a short answer is asked give a short one; if the customer asks for a list or details, give the full answer (up to about 1200 characters). Reply in the customer's language (Urdu, Roman Urdu or English).`;
@@ -478,6 +479,11 @@ async function dbInit(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS vers (parent TEXT PRIMARY KEY, v INTEGER)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS chatmem (phone TEXT PRIMARY KEY, data TEXT, updated INTEGER)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS track (h TEXT NOT NULL, path TEXT NOT NULL)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS track_h ON track(h)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS track_p ON track(path)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS tlock2 (h TEXT PRIMARY KEY, n INTEGER, until INTEGER, w INTEGER, ts INTEGER)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS tnames (l TEXT PRIMARY KEY, n TEXT)"),
     env.DB.prepare("INSERT OR IGNORE INTO users(username,name,phone,role,salt,hash,suspended,created) VALUES('administration','Administration','','administration',?,?,0,?)").bind(SEED_SALT, SEED_HASH, new Date().toISOString())
   ]);
   try { await env.DB.prepare("ALTER TABLE posts ADD COLUMN office TEXT").run(); } catch (e) {}
@@ -489,8 +495,8 @@ const parentOf = (path) => { const i = path.lastIndexOf("/"); return i < 0 ? "" 
 function canDb(me, op, path) {
   if (RANK[me.role] >= 2) return true;
   const sg = path.split("/"), root = sg[0], mine = sg[1] === me.username, rd = op === "get" || op === "list";
-  if (rd) return path === "settings/agency" || root === "packages" || root === "news" || (root === "agents" && mine) || (root === "creds" && mine) || root === "bdocs" || root === "ppx" || root === "hvlist";
-  return (root === "agents" && mine) || root === "bdocs" || root === "ppx" || (root === "log" && op === "set") || (root === "hvlist" && (op === "set" || op === "update"));
+  if (rd) return path === "settings/agency" || root === "packages" || root === "news" || (root === "agents" && mine) || (root === "creds" && mine) || root === "bdocs" || root === "ppx" || root === "hvlist" || root === "verify";
+  return (root === "agents" && mine) || root === "bdocs" || root === "ppx" || (root === "log" && op === "set") || ((root === "hvlist" || root === "verify") && (op === "set" || op === "update"));
 }
 async function panelApi(req, env, u) {
   const P = u.pathname, M = req.method, J = (o, st) => { const r = json(o, st || 200); r.headers.set("cache-control", "no-store"); return r; };
@@ -555,12 +561,13 @@ async function panelApi(req, env, u) {
       if (b.v !== undefined && b.v === (r ? r.updated : 0)) return J({ same: true, v: b.v });
       return J(r ? { exists: true, v: r.updated, data: JSON.parse(r.data) } : { exists: false, v: 0 });
     }
-    if (op === "delete") { await env.DB.batch([env.DB.prepare("DELETE FROM docs WHERE path=?").bind(path), bumpV(env, par)]); return J({ ok: true }); }
+    if (op === "delete") { await env.DB.batch([env.DB.prepare("DELETE FROM docs WHERE path=?").bind(path), bumpV(env, par)]); if (BK_PATH.test(path)) { try { await env.DB.prepare("DELETE FROM track WHERE path=?").bind(path).run(); } catch (e) {} } return J({ ok: true }); }
     if (op === "set" || op === "update") {
       let data = b.data && typeof b.data === "object" ? b.data : null;
       if (!data || JSON.stringify(data).length > 900000) return J({ error: "bad_data" }, 400);
       if (op === "update") { const r = await env.DB.prepare("SELECT data FROM docs WHERE path=?").bind(path).first(); data = Object.assign(r ? JSON.parse(r.data) : {}, data); }
       await env.DB.batch([env.DB.prepare("INSERT INTO docs(path,parent,data,updated) VALUES(?,?,?,?) ON CONFLICT(path) DO UPDATE SET data=excluded.data, updated=excluded.updated").bind(path, par, JSON.stringify(data), Date.now()), bumpV(env, par)]);
+      if (BK_PATH.test(path)) { try { await trackIndex(env, path, data); } catch (e) {} }
       return J({ ok: true });
     }
     return J({ error: "bad_op" }, 400);
@@ -686,6 +693,124 @@ async function requestApi(req, env) {
   return json({ ok: true, ref });
 }
 
+// ---- "track my booking": customer looks up a booking with phone, CNIC or passport, then picks their own name ----
+const BK_PATH = /^agents\/[^/]+\/bookings\/[^/]+$/;
+const normName = (n) => { const w = String(n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join(" "); return w.length >= 2 && w.length <= 30 && /^[\p{L}.'\- ]+$/u.test(w) ? w : ""; };
+function trackKeys(d) {
+  const o = [], ph = String(d.phone || "").replace(/\D/g, "").slice(-10);
+  if (ph.length === 10) o.push("p:" + ph);
+  const pp = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  [d.passport].concat((d.pl || []).map((x) => x.pp)).map(pp).filter((x) => x.length >= 6).forEach((x) => o.push("s:" + x));
+  const cn = String(d.cnic || "").replace(/\D/g, "");
+  if (cn.length === 13) o.push("c:" + cn);
+  return [...new Set(o)];
+}
+function trackCands(input) {
+  const raw = String(input || "").trim().slice(0, 40), dg = raw.replace(/\D/g, ""), o = [];
+  if (dg.length === 13) o.push("c:" + dg);
+  if (dg.length >= 10 && dg.length <= 12 && dg.length !== 13) o.push("p:" + dg.slice(-10));
+  const al = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (al.length >= 6 && al.length <= 20) o.push("s:" + al);
+  return [...new Set(o)];
+}
+const trackHash = async (env, k) => hmac(await getSecret(env), "trk|" + k);
+async function trackIndex(env, path, d) {
+  const st = [env.DB.prepare("DELETE FROM track WHERE path=?").bind(path)];
+  if (d.status !== "Cancelled") for (const k of trackKeys(d)) st.push(env.DB.prepare("INSERT INTO track(h,path) VALUES(?,?)").bind(await trackHash(env, k), path));
+  [d.name].concat((d.pl || []).map((x) => x.n)).map(normName).filter(Boolean).forEach((n) => st.push(env.DB.prepare("INSERT OR IGNORE INTO tnames(l,n) VALUES(?,?)").bind(n.toLowerCase(), n)));
+  await env.DB.batch(st);
+}
+let TRACK_READY = false;
+async function trackBackfill(env) {
+  if (TRACK_READY) return;
+  const f = await env.DB.prepare("SELECT v FROM settings WHERE k='track_v1'").first();
+  if (!f) {
+    const rows = await env.DB.prepare("SELECT path,data FROM docs WHERE path LIKE 'agents/%/bookings/%'").all();
+    for (const r of rows.results || []) { if (BK_PATH.test(r.path)) { try { await trackIndex(env, r.path, JSON.parse(r.data)); } catch (e) {} } }
+    await env.DB.prepare("INSERT OR REPLACE INTO settings(k,v) VALUES('track_v1','1')").run();
+  }
+  TRACK_READY = true;
+}
+function trackView(b) {
+  const f = b.ftk || {}, fl = (b.ps || {}).fl || {}, h = b.hv || {}, ps = b.ps || {}, hotels = [];
+  ["mk", "md"].forEach((k) => { const x = h[k] || {}, q = ps[k] || {}, nm = x.h || q.h; if (nm) hotels.push({ city: k === "mk" ? "Makkah" : "Madinah", name: nm, ci: x.ci || "", co: x.co || "", dist: q.m ? q.m + " m" + (q.x ? " " + q.x : "") : "" }); });
+  const leg = (v) => v && (v.fn || v.fr || v.to) ? { fn: v.fn || "", d: v.d || "", fr: v.fr || "", to: v.to || "", dt: v.dt || "", at: v.at || "" } : null;
+  const paid = (b.pays || []).reduce((s, p) => s + (p.r ? -p.a : p.a), 0), total = b.total || 0;
+  return { ref: b.id ? "AR-" + String(b.id).slice(1).toUpperCase() : "", visa: b.vs || "", name: b.name || "", pkg: b.pkg || "", room: b.rt || "", persons: b.persons || 1, status: b.status || "", dep: b.dep || "", ret: b.ret || "", airline: f.a || fl.a || "", out: leg(f.o) || (fl.n1 ? { fn: fl.n1, d: b.dep || "" } : null), back: leg(f.r) || (fl.n2 ? { fn: fl.n2, d: b.ret || "" } : null), report: f.rp || "", hotels, total, paid, balance: total - paid, pays: (b.pays || []).map((p) => ({ d: p.d || "", m: p.m || "", a: p.a || 0, r: p.r ? 1 : 0 })) };
+}
+async function trackFind(env, cands) {
+  const hs = []; for (const c of cands) hs.push(await trackHash(env, c));
+  if (!hs.length) return [];
+  const rows = await env.DB.prepare("SELECT DISTINCT path FROM track WHERE h IN (" + hs.map(() => "?").join(",") + ") LIMIT 5").bind(...hs).all(), out = [];
+  for (const r of rows.results || []) { const x = await env.DB.prepare("SELECT data FROM docs WHERE path=?").bind(r.path).first(); if (x) { const d = JSON.parse(x.data); if (d.status !== "Cancelled") { d.__path = r.path; out.push(d); } } }
+  return out;
+}
+function realNameFor(d, cands) {
+  const pp = (x) => "s:" + String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const m = (d.pl || []).find((x) => x.pp && cands.includes(pp(x.pp)) && normName(x.n));
+  return normName(m ? m.n : d.name);
+}
+const lockMsg = (until) => ({ error: "locked", minutes: Math.max(1, Math.ceil((until - Date.now()) / 60000)) });
+async function lockGet(env, k) { const r = await env.DB.prepare("SELECT n,until,w,ts FROM tlock2 WHERE h=?").bind(k).first(); return r || null; }
+async function lockFail(env, k) {
+  const now = Date.now(), r = await lockGet(env, k), n0 = r && now - (r.ts || 0) < 86400000 ? (r.n || 0) : 0, w0 = r ? (r.w || 0) : 0, n = n0 + 1;
+  if (n >= 2) { const w = w0 + 1, until = now + Math.min(7 * 86400000, 2 * 3600000 * Math.pow(2, w - 1)); await env.DB.prepare("INSERT INTO tlock2(h,n,until,w,ts) VALUES(?,?,?,?,?) ON CONFLICT(h) DO UPDATE SET n=excluded.n, until=excluded.until, w=excluded.w, ts=excluded.ts").bind(k, 0, until, w, now).run(); return { locked: until }; }
+  await env.DB.prepare("INSERT INTO tlock2(h,n,until,w,ts) VALUES(?,?,?,?,?) ON CONFLICT(h) DO UPDATE SET n=excluded.n, ts=excluded.ts").bind(k, n, 0, w0, now).run();
+  return { left: 2 - n };
+}
+
+async function trackApi(req, env) {
+  if (!env.DB) return json({ error: "unavailable" }, 503);
+  const url = new URL(req.url), origin = req.headers.get("origin"), ip = req.headers.get("cf-connecting-ip") || "x";
+  if (origin && new URL(origin).host.replace(/^www\./, "") !== url.host.replace(/^www\./, "")) return json({ error: "forbidden" }, 403);
+  if (req.method !== "POST") return json({ error: "bad_method" }, 405);
+  if (reqLimited(ip + "t", 12)) return json({ error: "slow_down" }, 429);
+  await dbInit(env); await trackBackfill(env);
+  const secret = await getSecret(env), b = await req.json().catch(() => ({})), answer = url.pathname.endsWith("/answer");
+  if (!answer) {
+    const cands = trackCands(b.id);
+    if (!cands.length) return json({ error: "bad_input" }, 400);
+    const found = await trackFind(env, cands), k = await hmac(secret, found.length ? "lock|bk|" + found[0].__path : "lock|id|" + [...cands].sort().join(",")), lk = await lockGet(env, k);
+    if (lk && lk.until > Date.now()) return json(lockMsg(lk.until), 423);
+    const real = found.length ? realNameFor(found[0], cands) : "";
+    const fam = found.length ? [found[0].name].concat((found[0].pl || []).map((x) => x.n)).map(normName).filter(Boolean).map((x) => x.toLowerCase()) : [];
+    const pool = ((await env.DB.prepare("SELECT n FROM tnames").all()).results || []).map((r) => r.n).filter((n) => n.toLowerCase() !== real.toLowerCase() && !fam.includes(n.toLowerCase()));
+    const ord = async (arr, tag) => { const s = []; for (const n of arr) s.push([await hmac(secret, tag + "|" + k + "|" + n), n]); return s.sort((x, y) => (x[0] > y[0] ? 1 : -1)).map((x) => x[1]); };
+    let opts = (await ord(pool, "d")).slice(0, real ? 5 : 6);
+    if (opts.length < (real ? 5 : 6)) { const G = ["Ahmed Raza", "Bilal Hussain", "Usman Ali", "Hamza Sheikh", "Zain Malik", "Faisal Iqbal", "Imran Qureshi", "Saad Mahmood", "Hassan Raza", "Omar Farooq", "Adeel Siddiqui", "Kashif Mirza"]; opts = opts.concat((await ord(G, "g")).slice(0, (real ? 5 : 6) - opts.length)); }
+    if (real) opts.push(real);
+    opts = await ord(opts, "o");
+    const pl = b64u(enc.encode(JSON.stringify({ c: cands, o: opts, e: Date.now() + 600000 })));
+    return json({ ok: true, ch: pl + "." + await hmac(secret, pl), options: opts });
+  }
+  const [pl, sig] = String(b.ch || "").split(".");
+  if (!pl || !sig || sig !== await hmac(secret, pl)) return json({ error: "expired" }, 400);
+  let P; try { P = JSON.parse(atob(pl.replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return json({ error: "expired" }, 400); }
+  if (!P.e || P.e < Date.now()) return json({ error: "expired" }, 400);
+  const found = await trackFind(env, P.c), k = await hmac(secret, found.length ? "lock|bk|" + found[0].__path : "lock|id|" + [...P.c].sort().join(",")), lk = await lockGet(env, k);
+  if (lk && lk.until > Date.now()) return json(lockMsg(lk.until), 423);
+  const real = found.length ? realNameFor(found[0], P.c) : "", pick = String(P.o[parseInt(b.pick, 10)] || "");
+  if (!real || pick.toLowerCase() !== real.toLowerCase()) {
+    const f = await lockFail(env, k);
+    return f.locked ? json(lockMsg(f.locked), 423) : json({ error: "wrong", left: f.left }, 403);
+  }
+  await env.DB.prepare("DELETE FROM tlock2 WHERE h=?").bind(k).run();
+  return new Response(JSON.stringify({ ok: true, bookings: found.slice(0, 3).map((x) => { const v = trackView(x); return v; }) }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+}
+
+async function verifyApi(req, env) {
+  if (!env.DB) return json({ error: "unavailable" }, 503);
+  const url = new URL(req.url), ip = req.headers.get("cf-connecting-ip") || "x";
+  if (reqLimited(ip + "v", 60)) return json({ error: "slow_down" }, 429);
+  const tok = String(url.searchParams.get("t") || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{8,16}$/.test(tok)) return json({ error: "not_found" }, 404);
+  await dbInit(env);
+  const r = await env.DB.prepare("SELECT data FROM docs WHERE path=?").bind("verify/" + tok).first();
+  if (!r) return json({ error: "not_found" }, 404);
+  const d = JSON.parse(r.data), rows = Array.isArray(d.rows) ? d.rows.slice(0, 20).map(x => [String(x[0] || "").slice(0, 60), String(x[1] || "").slice(0, 200)]) : [];
+  return new Response(JSON.stringify({ ok: true, k: String(d.k || "").slice(0, 60), no: String(d.no || "").slice(0, 40), guest: String(d.guest || "").slice(0, 60), agency: String(d.agency || "").slice(0, 80), issued: String(d.issued || "").slice(0, 10), status: String(d.status || "Valid").slice(0, 30), rows }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -714,6 +839,12 @@ export default {
       } catch (e) { info.error = String(e && e.message || e); }
       info.ms = Date.now() - t0;
       return new Response(JSON.stringify(info, null, 1), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
+    if (u.pathname === "/api/track" || u.pathname === "/api/track/answer") {
+      try { return await trackApi(req, env); } catch (e) { return json({ error: "server_error" }, 500); }
+    }
+    if (u.pathname === "/api/verify") {
+      try { return await verifyApi(req, env); } catch (e) { return json({ error: "server_error" }, 500); }
     }
     if (u.pathname === "/api/request") {
       try { return await requestApi(req, env); } catch (e) { return json({ error: "server_error" }, 500); }

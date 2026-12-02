@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Verify document | Al Raza Travel</title>
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>:root{--g:#0e3b2c;--gold:#b8923a;--bg:#f1ede3;--card:#faf7f0;--line:#dcd5c2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#16221c;font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+header{background:#fbfaf7;border-bottom:1px solid var(--line)}header div{max-width:560px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center}header img{width:44px;height:44px;border-radius:12px}header b{font:700 20px "Cormorant Garamond",Georgia,serif;letter-spacing:.14em;color:var(--g)}
+main{max-width:560px;margin:0 auto;padding:22px 20px 40px}.st{border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:20px}.ok{background:#dcefe3;color:#0b5a37}.no{background:#f7dcd8;color:#8a2a1e}.st small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:14px;padding:6px 18px}.card div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}.card div:last-child{border:0}.card span{color:#5d675f;font-size:14px}.card b{text-align:right}
+.note{color:#5d675f;font-size:13px;margin-top:16px}a{color:var(--g)}</style></head><body>
+<header><div><img src="/icon-192.png" alt="Al Raza Travel" width="44" height="44"><b>AL RAZA TRAVEL</b></div></header>
+<main><div id="r" class="st"><span>Checking…</span></div><div id="d"></div>
+<p class="note">This page confirms that the document was issued by the agency shown. Please also compare the details above with the document you are holding. Questions? <a href="https://wa.me/923006299894">WhatsApp 0300 6299894</a></p></main>
+<script>(function(){function e(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var t=new URLSearchParams(location.search).get("t")||location.hash.slice(1),r=document.getElementById("r"),d=document.getElementById("d");
+function bad(m){r.className="st no";r.innerHTML="<span>&#10007;</span><div>Not verified<small>"+e(m)+"</small></div>"}
+if(!t){bad("No verification code found. Please scan the QR code on the document.");return}
+fetch("/api/verify?t="+encodeURIComponent(t)).then(function(x){return x.json().then(function(j){return{ok:x.ok,j:j}})}).then(function(x){var j=x.j;if(!x.ok||!j.ok){bad("We could not find this document. It may be a copy that was not issued by us.");return}
+r.className="st ok";r.innerHTML="<span>&#10003;</span><div>"+e((j.k||"Document")+" verified")+"<small>"+e(j.status||"Valid")+" · issued by "+e(j.agency||"Al Raza Travel")+(j.issued?" · "+e(j.issued):"")+"</small></div>";
+var h="";if(j.no)h+="<div><span>Document no.</span><b>"+e(j.no)+"</b></div>";if(j.guest)h+="<div><span>Name</span><b>"+e(j.guest)+"</b></div>";(j.rows||[]).forEach(function(q){h+="<div><span>"+e(q[0])+"</span><b>"+e(q[1])+"</b></div>"});d.innerHTML='<div class="card">'+h+"</div>"}).catch(function(){bad("Could not check right now. Please try again in a moment.")})})();</script></body></html>

@@ -99,3 +99,28 @@ V15
 - Package: pehle Sharing chuna hua, 1 shakhs ki qeemat; "x N" sirf tab jab + dabayein. Reserve form mein bhi Sharing aur 1 adult.
 - Website se booking request: reference number (jaise ARK7X2M), database mein save, WhatsApp ka button alag. Customer ref + phone se status dekh sakta hai.
 - App > More > Website requests (sirf admin): status (New/Contacted/Advance due/Confirmed/Cancelled), advance ki raqam, customer ke liye paigham.
+
+V16
+- QR verification: har voucher/ticket/invoice/receipt par QR; scan karne par /verify page "VERIFIED" dikhata hai (sirf chhota naam aur zaroori tafseel).
+- Quick documents ab 6 qism ke: Invoice, Quotation, Hotel voucher, Transport voucher, Flight ticket/departure voucher, Payment receipt/voucher.
+- More > Customer statements: har customer ka ledger (Debit/Credit/Balance).
+- Document par "80mm" button (thermal receipt printer ke liye).
+- BUG THEEK: app ka header logo bara nazar aa raha tha (CSS ghalat jagah thi). Aur "Requirements/Checklist" ka button v15 mein Website requests kholne laga tha; wapas theek.
+
+V17
+- Sidebar menu (hamburger ☰): Sales & bookings / Documents / Finance / Operations / Team & settings hubs, har item ek tap par.
+- Naya dashboard: aaj ka khulasa, hub ke rangeen tiles, KPIs, 6 mahine ka chart, agle 10 din ki rawangi aur hotel check-in/out.
+- Naye reports: Daily report, Cash & bank, Hotel check-in/check-out, Transfers.
+- Naye documents: Visa voucher; invoice ki qismein (Ticket, Hotel, Visa, Package, Transport, General).
+- V17b: Package voucher aur Payment receipt/Refund voucher par bhi QR.
+
+V18
+- "Track my booking" (website, Reserve ke paas): mobile / CNIC / passport likhein -> 5 naamon mein se apna naam chunein -> booking ki tafseel (package, rawangi, wapsi, flight, hotel, payments, baqi).
+- Hifazat: har identifier ka alag hash index, galat jawab par 12 ghante ka lock, naam sirf doosre customers ke (pehle 2 lafz) se decoy, na-maujood nambar par bhi 5 naam (pata na chale ke customer hai ya nahi), phone/passport/PNR/notes kabhi wapas nahi.
+- App: booking form mein CNIC ka khana; search mein CNIC.
+
+V19
+- Track my booking: ab "Track booking" ka button Ask AI ke bilkul upar har screen par; panel mein khulta hai. Mobile/CNIC/passport mein se koi ek.
+- 2 mauqe; dono ghalat to 2 ghante ki pabandi; phir har dafa dugni (4h, 8h... aakhir 7 din). Pabandi booking par lagti hai (kisi bhi zariye se bachna mumkin nahi).
+- 6 naamon mein se apna naam; kamyabi par print/PDF, WhatsApp, visa ki halat, rawangi mein kitne din.
+- /#track link se seedha khulta hai (shehron ke pages, voucher par bhi).
