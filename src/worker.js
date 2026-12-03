@@ -798,6 +798,36 @@ async function trackApi(req, env) {
   return new Response(JSON.stringify({ ok: true, bookings: found.slice(0, 3).map((x) => { const v = trackView(x); return v; }) }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
 
+// ---- city landing pages: departures are written into the HTML on the server, so search engines and AI crawlers that do not run scripts still read them ----
+const CITY_PAGE = /^\/umrah-packages-(karachi|lahore|islamabad|multan|sialkot|peshawar)\/?$/;
+const hEsc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hMoney = (n) => "Rs " + Number(n).toLocaleString("en-PK");
+const hDate = (d) => { try { return new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); } catch (e) { return d; } };
+const hLow = (h) => { const v = Object.values(h.rates || {}).filter((x) => x > 0); return v.length ? Math.min(...v) : 0; };
+function cityHtml(list, city) {
+  if (!list.length) return { sum: "New departures from " + city + " are added regularly. Message us on WhatsApp for dates and rates.", cards: "" };
+  const all = list.flatMap((p) => (p.hotels || []).map(hLow).filter(Boolean)), air = [...new Set(list.map((p) => p.airline).filter(Boolean))];
+  const sum = list.length + " departures" + (all.length ? ", from " + hMoney(Math.min(...all)) + " per person" : "") + (air.length ? " · Airlines: " + air.join(", ") : "");
+  const cards = list.map((p) => {
+    const hs = (p.hotels || []).slice(0, 3), more = (p.hotels || []).length - hs.length, q = "Umrah from " + city + ", departing " + hDate(p.departure_date) + (p.airline ? " with " + p.airline : "");
+    return '<div class="card"><h3>' + hEsc(hDate(p.departure_date)) + " <small>→ return " + hEsc(p.return_date ? hDate(p.return_date) : "") + " · " + hEsc(p.days) + " days · " + hEsc(p.airline || "") + "</small></h3>" + (p.route ? '<div class="mut">' + hEsc(p.route) + (p.flight_out ? " · " + hEsc(p.flight_out) : "") + (p.out_time ? " " + hEsc(p.out_time) : "") + "</div>" : "") +
+      '<ul class="hl">' + hs.map((h) => { const d1 = h.makkah_distance || (h.makkah_shuttle ? "shuttle" : ""), d2 = h.madinah_distance || (h.madinah_shuttle ? "shuttle" : ""); return "<li><span>Makkah: " + hEsc(h.makkah) + (d1 ? " (" + hEsc(d1) + ")" : "") + "<em>Madinah: " + hEsc(h.madinah) + (d2 ? " (" + hEsc(d2) + ")" : "") + "</em></span><b>" + (hLow(h) ? "from " + hMoney(hLow(h)) : "") + "</b></li>"; }).join("") + "</ul>" +
+      (more > 0 ? '<div class="mut" style="margin-top:8px">+ ' + more + " more hotel option" + (more > 1 ? "s" : "") + "</div>" : "") + '<div class="row"><a class="btn" href="https://wa.me/923006299894?text=' + encodeURIComponent(q) + '">Book on WhatsApp</a></div></div>';
+  }).join("");
+  return { sum, cards };
+}
+async function cityPage(req, env, slug) {
+  const r = await env.ASSETS.fetch(req);
+  if (!r.ok) return r;
+  const city = slug[0].toUpperCase() + slug.slice(1);
+  let html = await r.text();
+  const list = upcoming(await loadPackages(req, env)).filter((p) => p.city.toLowerCase() === slug), c = cityHtml(list, city);
+  const marker = '<p class="mut" id="sum">Loading departures…</p><div id="list"></div>';
+  if (!html.includes(marker)) return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+  html = html.replace(marker, '<p class="mut" id="sum">' + hEsc(c.sum) + '</p><div id="list">' + c.cards + "</div>");
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+}
+
 async function verifyApi(req, env) {
   if (!env.DB) return json({ error: "unavailable" }, 503);
   const url = new URL(req.url), ip = req.headers.get("cf-connecting-ip") || "x";
@@ -839,6 +869,9 @@ export default {
       } catch (e) { info.error = String(e && e.message || e); }
       info.ms = Date.now() - t0;
       return new Response(JSON.stringify(info, null, 1), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
+    if (req.method === "GET" && CITY_PAGE.test(u.pathname)) {
+      try { return await cityPage(req, env, u.pathname.match(CITY_PAGE)[1]); } catch (e) {}
     }
     if (u.pathname === "/api/track" || u.pathname === "/api/track/answer") {
       try { return await trackApi(req, env); } catch (e) { return json({ error: "server_error" }, 500); }

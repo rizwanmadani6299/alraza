@@ -124,3 +124,7 @@ V19
 - 2 mauqe; dono ghalat to 2 ghante ki pabandi; phir har dafa dugni (4h, 8h... aakhir 7 din). Pabandi booking par lagti hai (kisi bhi zariye se bachna mumkin nahi).
 - 6 naamon mein se apna naam; kamyabi par print/PDF, WhatsApp, visa ki halat, rawangi mein kitne din.
 - /#track link se seedha khulta hai (shehron ke pages, voucher par bhi).
+
+V20 (SEO / AI search)
+- Shehron ke pages ab server par poori tarah likhe hue aate hain (departures HTML mein), taake Google aur AI crawlers (jo script nahi chalate) bhi parh saken.
+- FAQ schema shehron ke pages par; llms.txt (AI ke liye site ka khulasa).
